@@ -4,6 +4,8 @@ Run daily by .github/workflows/scholar.yml; script.js reads the JSON and shows
 a "Cited by" pill on each publication whose title matches.
 The file is only rewritten when a number actually changed, and is left
 untouched if Scholar blocks the request, so the page keeps the last good data.
+Scholar blocks GitHub's machines most days, so a blocked request is reported as
+a warning (exit 0) instead of failing the workflow; it simply tries again tomorrow.
 """
 import json
 import pathlib
@@ -14,6 +16,16 @@ from scholarly import scholarly
 
 SCHOLAR_ID = "k7LuXFIAAAAJ"
 OUT = pathlib.Path(__file__).resolve().parent.parent / "data" / "scholar.json"
+
+# Give up quickly when blocked instead of retrying for ~13 minutes
+scholarly.set_retries(1)
+scholarly.set_timeout(20)
+
+
+def skip(reason):
+    """Keep the old file and end the run without a red X (shown as a warning in Actions)."""
+    print(f"::warning::{reason}; keeping the existing data/scholar.json")
+    sys.exit(0)
 
 
 def fetch():
@@ -41,12 +53,10 @@ def fetch():
 def main():
     try:
         data = fetch()
-    except Exception as e:  # Scholar often rate-limits CI machines; keep the old file
-        print(f"Could not fetch Scholar profile: {e!r}", file=sys.stderr)
-        sys.exit(1)
+    except Exception as e:  # Scholar often rate-limits CI machines
+        skip(f"Could not fetch Scholar profile: {e!r}")
     if not data["publications"]:
-        print("Scholar returned no publications; keeping the old file", file=sys.stderr)
-        sys.exit(1)
+        skip("Scholar returned no publications")
 
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     old.pop("updated", None)

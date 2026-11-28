@@ -17,16 +17,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
       # scholarly 1.7.11 breaks with httpx >= 0.28 and bibtexparser >= 2
       - run: pip install "scholarly==1.7.11" "httpx<0.28" "bibtexparser<2"
 
+      # Backstop: if Scholar hangs, stop after 5 minutes without failing the run
       - run: python scripts/fetch_scholar.py
+        timeout-minutes: 5
+        continue-on-error: true
 
       - name: Commit if changed
         run: |
