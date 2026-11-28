@@ -1,17 +1,20 @@
 {
   "scholar_id": "k7LuXFIAAAAJ",
+  "citations": 6,
+  "h_index": 1,
+  "i10_index": 0,
   "publications": [
     {
       "title": "YoCausal: How Far is Video Generation from World Model? A Causality Perspective",
       "year": "2026",
       "citations": 5,
-      "id": ""
+      "id": "k7LuXFIAAAAJ:u5HHmVD_uO8C"
     },
     {
       "title": "OuroWorld: Bringing Any 3D World Alive as Diverse, Endlessly Looping 3D Cinemagraphs",
       "year": "2026",
       "citations": 1,
-      "id": ""
+      "id": "k7LuXFIAAAAJ:u-x6o8ySG0sC"
     }
   ],
   "updated": "2026-11-28"
