@@ -1368,12 +1368,30 @@ body.no-scroll {
   font-size: 0.85em;
 }
 
-/* "Cited by N" pill (Google Scholar) — filled to stand apart from link pills */
-.pill-link.pill-cite {
-  background: var(--accent-light);
+/* Google Scholar citations: per-paper label beside the venue badge, total beside the heading */
+.cite-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 6px;
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
+  padding: 2px 0;
+  vertical-align: baseline;
 }
 
-.pill-link.pill-cite:hover {
-  background: var(--accent-primary);
+.cite-badge i {
+  font-size: 0.85em;
+}
+
+.cite-total {
+  margin-left: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }

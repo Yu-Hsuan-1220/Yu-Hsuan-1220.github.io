@@ -389,25 +389,33 @@ async function addCitations() {
   const data = await getJSON('data/scholar.json').catch(() => null);
   if (!data?.publications?.length) return;
 
-  const profile = `https://scholar.google.com/citations?user=${data.scholar_id}`;
+  const tip = `Google Scholar · updated ${data.updated}`;
   const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
   const byTitle = new Map(data.publications.map(p => [norm(p.title), p]));
 
+  // Per paper: "Cited by N" label next to the venue badge
   document.querySelectorAll('#publications .pub-card').forEach(card => {
     const title = card.querySelector('.pub-title')?.textContent;
     const p = title && byTitle.get(norm(title));
-    const links = card.querySelector('.pill-links');
-    if (!p || !p.citations || !links) return; // not on Scholar yet, or 0 citations
+    const venue = card.querySelector('.venue-badge');
+    if (!p || !p.citations || !venue) return; // not on Scholar yet, or 0 citations
 
-    const a = document.createElement('a');
-    a.className = 'pill-link pill-cite';
-    a.href = p.id ? `${profile}&view_op=view_citation&citation_for_view=${encodeURIComponent(p.id)}` : profile;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.title = `${p.citations} citations on Google Scholar · updated ${data.updated}`;
-    a.innerHTML = `<i class="fas fa-quote-right" aria-hidden="true"></i>Cited by ${fmtCount(p.citations)}`;
-    links.append(a);
+    const s = document.createElement('span');
+    s.className = 'cite-badge';
+    s.title = tip;
+    s.innerHTML = `<i class="fas fa-quote-right" aria-hidden="true"></i>Cited by ${fmtCount(p.citations)}`;
+    venue.after(s);
   });
+
+  // Total next to the "Publications" heading
+  const heading = document.querySelector('#publications .section-title');
+  if (heading && data.citations) {
+    const t = document.createElement('span');
+    t.className = 'cite-total';
+    t.title = tip;
+    t.textContent = `${fmtCount(data.citations)} citations`;
+    heading.append(t);
+  }
 }
 
 addCitations();
