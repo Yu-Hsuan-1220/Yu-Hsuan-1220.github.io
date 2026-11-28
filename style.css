@@ -1350,3 +1350,20 @@ footer {
 body.no-scroll {
   overflow: hidden;
 }
+
+/* Live stats (GitHub stars / HF downloads) appended inside pill links */
+.pill-link .pill-stat {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 0 8px;
+  padding-left: 8px;
+  border-left: 1px solid currentColor;
+  font-size: 1em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.pill-link .pill-stat i {
+  margin-right: 4px;
+  font-size: 0.85em;
+}

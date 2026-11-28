@@ -299,3 +299,83 @@ if (lightbox) {
     if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
   });
 }
+
+/* =========================================
+   Live stats on pill links
+   - (Publications section only) GitHub stars next to every github.com/{owner}/{repo} link
+   - Hugging Face all-time downloads next to every huggingface.co/datasets/{id} link
+   Results are cached in localStorage for 6 h (GitHub allows 60 unauthenticated req/h).
+   ========================================= */
+const STATS_TTL = 6 * 3600e3;
+const GH_USER = 'Yu-Hsuan-1220';
+
+function readCache(key) {
+  try {
+    const c = JSON.parse(localStorage.getItem(key));
+    return c && Date.now() - c.t < STATS_TTL ? c.v : null;
+  } catch (e) { return null; }
+}
+function writeCache(key, v) {
+  try { if (Object.keys(v).length) localStorage.setItem(key, JSON.stringify({ t: Date.now(), v })); } catch (e) {}
+}
+function fmtCount(n) {
+  return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
+}
+function appendStat(link, icon, n, title) {
+  const s = document.createElement('span');
+  s.className = 'pill-stat';
+  s.title = title;
+  s.innerHTML = `<i class="${icon}" aria-hidden="true"></i>${fmtCount(n)}`;
+  link.append(s);
+}
+const getJSON = url => fetch(url).then(r => (r.ok ? r.json() : Promise.reject(r.status)));
+
+async function addGitHubStars() {
+  const links = [...document.querySelectorAll('#publications .pill-link[href^="https://github.com/"]')]
+    .map(a => [a, a.getAttribute('href').split('/').slice(3, 5).join('/').toLowerCase()])
+    .filter(([, repo]) => /^[^/]+\/[^/]+$/.test(repo));
+  if (!links.length) return;
+
+  const wanted = [...new Set(links.map(([, repo]) => repo))];
+  let stars = readCache('gh-stars');
+  if (!stars || !wanted.every(r => r in stars)) {
+    stars = {};
+    // One request covers all of my own repos; other people's repos are fetched one by one
+    const mine = await getJSON(`https://api.github.com/users/${GH_USER}/repos?per_page=100`).catch(() => []);
+    mine.forEach(r => { stars[r.full_name.toLowerCase()] = r.stargazers_count; });
+    await Promise.all(wanted.filter(r => !(r in stars)).map(r =>
+      getJSON(`https://api.github.com/repos/${r}`)
+        .then(d => { stars[r] = d.stargazers_count; })
+        .catch(() => {})));
+    writeCache('gh-stars', stars);
+  }
+  links.forEach(([a, repo]) => {
+    const n = stars[repo];
+    if (n) appendStat(a, 'fas fa-star', n, `${n} GitHub stars`);
+  });
+}
+
+async function addHFDownloads() {
+  const links = [...document.querySelectorAll('#publications .pill-link[href^="https://huggingface.co/datasets/"]')]
+    .map(a => [a, a.getAttribute('href').split('/').slice(4, 6).join('/')])
+    .filter(([, id]) => /^[^/]+\/[^/]+$/.test(id));
+  if (!links.length) return;
+
+  const wanted = [...new Set(links.map(([, id]) => id))];
+  let dls = readCache('hf-downloads');
+  if (!dls || !wanted.every(id => id in dls)) {
+    dls = {};
+    await Promise.all(wanted.map(id =>
+      getJSON(`https://huggingface.co/api/datasets/${id}?expand[]=downloads&expand[]=downloadsAllTime`)
+        .then(d => { dls[id] = d.downloadsAllTime ?? d.downloads; })
+        .catch(() => {})));
+    writeCache('hf-downloads', dls);
+  }
+  links.forEach(([a, id]) => {
+    const n = dls[id];
+    if (n) appendStat(a, 'fas fa-download', n, `${n} downloads on Hugging Face`);
+  });
+}
+
+addGitHubStars();
+addHFDownloads();
