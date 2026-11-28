@@ -1367,3 +1367,13 @@ body.no-scroll {
   margin-right: 4px;
   font-size: 0.85em;
 }
+
+/* "Cited by N" pill (Google Scholar) — filled to stand apart from link pills */
+.pill-link.pill-cite {
+  background: var(--accent-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-link.pill-cite:hover {
+  background: var(--accent-primary);
+}

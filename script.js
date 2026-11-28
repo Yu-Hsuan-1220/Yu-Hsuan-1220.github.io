@@ -379,3 +379,35 @@ async function addHFDownloads() {
 
 addGitHubStars();
 addHFDownloads();
+
+/* =========================================
+   Google Scholar citations (Publications section)
+   data/scholar.json is refreshed daily by .github/workflows/scholar.yml.
+   Each publication card is matched to a Scholar entry by its title.
+   ========================================= */
+async function addCitations() {
+  const data = await getJSON('data/scholar.json').catch(() => null);
+  if (!data?.publications?.length) return;
+
+  const profile = `https://scholar.google.com/citations?user=${data.scholar_id}`;
+  const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const byTitle = new Map(data.publications.map(p => [norm(p.title), p]));
+
+  document.querySelectorAll('#publications .pub-card').forEach(card => {
+    const title = card.querySelector('.pub-title')?.textContent;
+    const p = title && byTitle.get(norm(title));
+    const links = card.querySelector('.pill-links');
+    if (!p || !p.citations || !links) return; // not on Scholar yet, or 0 citations
+
+    const a = document.createElement('a');
+    a.className = 'pill-link pill-cite';
+    a.href = p.id ? `${profile}&view_op=view_citation&citation_for_view=${encodeURIComponent(p.id)}` : profile;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.title = `${p.citations} citations on Google Scholar · updated ${data.updated}`;
+    a.innerHTML = `<i class="fas fa-quote-right" aria-hidden="true"></i>Cited by ${fmtCount(p.citations)}`;
+    links.append(a);
+  });
+}
+
+addCitations();
