@@ -393,18 +393,19 @@ async function addCitations() {
   const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
   const byTitle = new Map(data.publications.map(p => [norm(p.title), p]));
 
-  // Per paper: "Cited by N" label next to the venue badge
+  // Per paper: "Cited by N" label after the last badge (venue, then author position)
   document.querySelectorAll('#publications .pub-card').forEach(card => {
     const title = card.querySelector('.pub-title')?.textContent;
     const p = title && byTitle.get(norm(title));
-    const venue = card.querySelector('.venue-badge');
-    if (!p || !p.citations || !venue) return; // not on Scholar yet, or 0 citations
+    const badges = card.querySelectorAll('.venue-badge');
+    const lastBadge = badges[badges.length - 1];
+    if (!p || !p.citations || !lastBadge) return; // not on Scholar yet, or 0 citations
 
     const s = document.createElement('span');
     s.className = 'cite-badge';
     s.title = tip;
     s.innerHTML = `<i class="fas fa-quote-right" aria-hidden="true"></i>Cited by ${fmtCount(p.citations)}`;
-    venue.after(s);
+    lastBadge.after(s);
   });
 
   // Total next to the "Publications" heading
