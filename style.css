@@ -761,6 +761,12 @@ img { max-width: 100%; display: block; }
   margin-bottom: 0.4rem;
 }
 
+.author-badge {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--accent-primary);
+  margin-left: 0.35rem;
+}
+
 .pub-title {
   font-family: var(--font-heading);
   font-size: 0.93rem;
