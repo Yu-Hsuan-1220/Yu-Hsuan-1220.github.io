@@ -1,13 +1,13 @@
 {
   "scholar_id": "k7LuXFIAAAAJ",
-  "citations": 6,
+  "citations": 7,
   "h_index": 1,
   "i10_index": 0,
   "publications": [
     {
       "title": "YoCausal: How Far is Video Generation from World Model? A Causality Perspective",
       "year": "2026",
-      "citations": 5,
+      "citations": 6,
       "id": "k7LuXFIAAAAJ:u5HHmVD_uO8C"
     },
     {
@@ -17,5 +17,5 @@
       "id": "k7LuXFIAAAAJ:u-x6o8ySG0sC"
     }
   ],
-  "updated": "2026-11-28"
+  "updated": "2026-12-18"
 }
